@@ -5,6 +5,7 @@ import 'add_product_page.dart';
 import 'edit_product_page.dart';
 import 'detail_product_page.dart';
 import 'profile_page.dart';
+import 'stock_page.dart';
 
 const Color hijau = Color(0xFF315C46);
 const Color latar = Color(0xFFF5F7F3);
@@ -212,6 +213,146 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  // DASHBOARD RINGKASAN PRODUK
+  Widget buildDashboard(List<dynamic> products) {
+    final totalProduk = products.length;
+
+    final totalStok = products.fold<int>(
+      0,
+      (total, product) {
+        return total +
+            (int.tryParse(
+                  product['stok']?.toString() ?? '0',
+                ) ??
+                0);
+      },
+    );
+
+    final stokMenipis = products.where((product) {
+      final stok = int.tryParse(
+            product['stok']?.toString() ?? '0',
+          ) ??
+          0;
+
+      return stok <= 5;
+    }).length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        buildSectionTitle(
+          'Ringkasan Produk',
+          'Pantau kondisi produk ReWear kamu',
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: buildDashboardCard(
+                title: 'Total Produk',
+                value: totalProduk.toString(),
+                icon: Icons.inventory_2_rounded,
+                color: hijau,
+                background: const Color(0xFFE8F0E9),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: buildDashboardCard(
+                title: 'Total Stok',
+                value: totalStok.toString(),
+                icon: Icons.warehouse_rounded,
+                color: const Color(0xFF4776A8),
+                background: const Color(0xFFE8EFF7),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        buildDashboardCard(
+          title: 'Stok Menipis',
+          value: '$stokMenipis Produk',
+          subtitle: 'Produk dengan stok 5 atau kurang',
+          icon: Icons.warning_amber_rounded,
+          color: const Color(0xFFB7791F),
+          background: const Color(0xFFFFF3DF),
+          fullWidth: true,
+        ),
+      ],
+    );
+  }
+
+  // KARTU DASHBOARD
+  Widget buildDashboardCard({
+    required String title,
+    required String value,
+    required IconData icon,
+    required Color color,
+    required Color background,
+    String? subtitle,
+    bool fullWidth = false,
+  }) {
+    return Container(
+      width: fullWidth ? double.infinity : null,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(17),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(11),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.8),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(
+              icon,
+              color: color,
+              size: 25,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  value,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      color: color.withOpacity(0.8),
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   // SEARCH BAR
   Widget buildSearch() {
     return TextField(
@@ -341,20 +482,16 @@ class _HomePageState extends State<HomePage> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
             children: [
               buildBanner(),
-
               const SizedBox(height: 22),
-
-              buildSearch(),
-
+              buildDashboard(products),
               const SizedBox(height: 25),
-
+              buildSearch(),
+              const SizedBox(height: 25),
               buildSectionTitle(
                 'Kategori',
                 'Pilih kategori fashion favoritmu',
               ),
-
               const SizedBox(height: 13),
-
               SizedBox(
                 height: 42,
                 child: ListView(
@@ -395,9 +532,7 @@ class _HomePageState extends State<HomePage> {
                   }).toList(),
                 ),
               ),
-
               const SizedBox(height: 25),
-
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -418,9 +553,7 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 14),
-
               buildProductGrid(filtered),
             ],
           ),
@@ -591,7 +724,6 @@ class _HomePageState extends State<HomePage> {
                                 ),
                               ),
                       ),
-
                       Positioned(
                         top: 9,
                         right: 9,
@@ -615,7 +747,6 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ),
                       ),
-
                       Positioned(
                         bottom: 9,
                         left: 9,
@@ -641,7 +772,6 @@ class _HomePageState extends State<HomePage> {
                     ],
                   ),
                 ),
-
                 Padding(
                   padding: const EdgeInsets.fromLTRB(10, 10, 10, 2),
                   child: Column(
@@ -657,9 +787,7 @@ class _HomePageState extends State<HomePage> {
                           color: Color(0xFF263B30),
                         ),
                       ),
-
                       const SizedBox(height: 7),
-
                       Text(
                         'Rp ${product['harga']}',
                         maxLines: 1,
@@ -673,7 +801,6 @@ class _HomePageState extends State<HomePage> {
                     ],
                   ),
                 ),
-
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 5,
@@ -719,9 +846,15 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  // TAMPILAN UTAMA
   @override
   Widget build(BuildContext context) {
-    final titles = ['ReWear', 'Favorit', 'Profile'];
+    final titles = [
+      'ReWear',
+      'Favorit',
+      'Stock',
+      'Profile',
+    ];
 
     return Theme(
       data: Theme.of(context).copyWith(
@@ -759,7 +892,7 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
           actions: [
-            if (currentIndex == 0)
+            if (currentIndex == 0 || currentIndex == 2)
               IconButton(
                 onPressed: refreshProducts,
                 icon: const Icon(
@@ -776,6 +909,7 @@ class _HomePageState extends State<HomePage> {
           children: [
             buildHome(),
             buildFavorite(),
+            const StockPage(),
             const ProfilePage(),
           ],
         ),
@@ -809,6 +943,11 @@ class _HomePageState extends State<HomePage> {
               icon: Icon(Icons.favorite_border),
               selectedIcon: Icon(Icons.favorite),
               label: 'Favorit',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.inventory_2_outlined),
+              selectedIcon: Icon(Icons.inventory_2),
+              label: 'Stock',
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline),
